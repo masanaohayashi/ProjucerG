@@ -72,6 +72,15 @@ public:
     void createExporterProperties (PropertyListBuilder& props) override
     {
         createBaseExporterProperties (props);
+
+        auto bundleIdentifierWithDefault = exporterBundleIdentifierValue;
+        bundleIdentifierWithDefault.setDefault (project.getBundleIdentifierString().toLowerCase());
+
+        props.add (new TextPropertyComponent (bundleIdentifierWithDefault, "Exporter Bundle Identifier", 256, false),
+                   "Use this to override the project bundle identifier for this Android exporter. "
+                   "This is used for the Gradle namespace, application ID, and content provider authorities. "
+                   "Leave empty to use the project bundle identifier. Each dot-separated segment must be a valid Java identifier (no hyphens).");
+
         createToolchainExporterProperties (props);
         createManifestExporterProperties (props);
         createCodeSigningExporterProperties (props);
@@ -102,7 +111,7 @@ public:
     }
 
     //==============================================================================
-    ValueTreePropertyWithDefault androidJavaLibs, androidAdditionalJavaFolders, androidAdditionalResourceFolders, androidProjectRepositories,
+    ValueTreePropertyWithDefault exporterBundleIdentifierValue, androidJavaLibs, androidAdditionalJavaFolders, androidAdditionalResourceFolders, androidProjectRepositories,
                                  androidRepositories, androidDependencies, androidCustomAppBuildGradleContent, androidScreenOrientation,
                                  androidCustomActivityClass, androidCustomApplicationClass, androidManifestCustomXmlElements,
                                  androidGradleSettingsContent, androidVersionCode, androidMinimumSDK, androidTargetSDK, androidTheme,
@@ -118,6 +127,7 @@ public:
     //==============================================================================
     AndroidProjectExporter (Project& p, const ValueTree& t)
         : ProjectExporter (p, t),
+          exporterBundleIdentifierValue        (settings, Ids::bundleIdentifier,                     getUndoManager()),
           androidJavaLibs                      (settings, Ids::androidJavaLibs,                      getUndoManager()),
           androidAdditionalJavaFolders         (settings, Ids::androidAdditionalJavaFolders,         getUndoManager()),
           androidAdditionalResourceFolders     (settings, Ids::androidAdditionalResourceFolders,     getUndoManager()),
@@ -369,6 +379,13 @@ protected:
     }
 
 private:
+    String getAndroidBundleIdentifier() const
+    {
+        const auto exporterBundleIdentifier = exporterBundleIdentifierValue.get().toString();
+        return (exporterBundleIdentifier.isNotEmpty() ? exporterBundleIdentifier
+                                                     : project.getBundleIdentifierString()).toLowerCase();
+    }
+
     void updateExternalReadPermission()
     {
         const auto needsExternalRead = getSettingString (Ids::androidExternalReadNeeded);
@@ -710,7 +727,7 @@ private:
         mo << "android {"                                                                      << newLine;
         mo << "    compileSdk(" << static_cast<int> (androidTargetSDK.get()) << ')'            << newLine;
         mo << "    ndkVersion = ndkVersionString"                                              << newLine;
-        mo << "    namespace = " << project.getBundleIdentifierString().toLowerCase().quoted() << newLine;
+        mo << "    namespace = " << getAndroidBundleIdentifier().quoted() << newLine;
         mo << "    externalNativeBuild {"                                                      << newLine;
         mo << "        cmake {"                                                                << newLine;
         mo << "            path(\"CMakeLists.txt\")"                                           << newLine;
@@ -800,7 +817,7 @@ private:
 
     String getAndroidDefaultConfig() const
     {
-        auto bundleIdentifier  = project.getBundleIdentifierString().toLowerCase();
+        auto bundleIdentifier  = getAndroidBundleIdentifier();
         auto cmakeDefs         = getCmakeDefinitions();
         auto minSdkVersion     = static_cast<int> (androidMinimumSDK.get());
         auto targetSdkVersion  = static_cast<int> (androidTargetSDK.get());
@@ -2022,7 +2039,7 @@ private:
             auto* provider = application.createNewChildElement ("provider");
 
             provider->setAttribute ("android:name", "com.rmsl.juce.JuceSharingContentProvider");
-            provider->setAttribute ("android:authorities", project.getBundleIdentifierString().toLowerCase() + ".sharingcontentprovider");
+            provider->setAttribute ("android:authorities", getAndroidBundleIdentifier() + ".sharingcontentprovider");
             provider->setAttribute ("android:grantUriPermissions", "true");
             provider->setAttribute ("android:exported", "true");
         }

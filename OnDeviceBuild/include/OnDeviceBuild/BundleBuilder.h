@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 
 namespace ondevice {
 
@@ -13,6 +14,8 @@ struct BundleRequest
     std::string minimumOSVersion = "17.0";
     /** Full Info.plist XML from the .jucer settings. Empty falls back to a minimal built-in plist. */
     std::string infoPlist;
+    /** Absolute paths of files/folders to copy into the bundle root (Xcode's Copy Bundle Resources). */
+    std::vector<std::string> resources;
     bool simulator = false;
 };
 

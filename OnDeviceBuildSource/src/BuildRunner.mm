@@ -88,6 +88,7 @@ ManifestInfo parseManifestJson (const std::string& json)
         info.libraries = stringArray (dictionary, @"libraries");
         info.linkerFlags = stringArray (dictionary, @"linkerFlags");
         info.libSearchPaths = stringArray (dictionary, @"libSearchPaths");
+        info.resources = stringArray (dictionary, @"resources");
 
         if (info.name.empty() || info.bundleId.empty())
         {
@@ -220,7 +221,13 @@ CompileManifestResult compileManifest (const CompileManifestRequest& request)
                 // The C sources JUCE vendors - zlib, libpng, libjpg, Sheenbidi,
                 // lunasvg - must not be handed a C++ standard.
                 if (languageUtf8 != "c" && languageUtf8 != "objective-c")
-                    compile.extraArgs.push_back ("-std=gnu++17");
+                {
+                    // .jucer の C++ 標準（Xcode の CLANG_CXX_LANGUAGE_STANDARD）。
+                    NSString* cppStandard = manifest[@"cppStandard"];
+                    const bool haveStandard = [cppStandard isKindOfClass: NSString.class] && cppStandard.length > 0;
+                    compile.extraArgs.push_back (haveStandard ? std::string ("-std=") + cppStandard.UTF8String
+                                                              : std::string ("-std=gnu++17"));
+                }
 
                 compile.extraArgs.push_back ("-D");
                 compile.extraArgs.push_back ("JUCE_IOS=1");
@@ -248,6 +255,11 @@ CompileManifestResult compileManifest (const CompileManifestRequest& request)
                 // .jucer の Extra Compiler Flags。-I のあとに置くので、ユーザーの
                 // フラグが生成側の既定を上書きできる。
                 for (NSString* flag in manifest[@"compilerFlags"])
+                    if ([flag isKindOfClass: NSString.class])
+                        compile.extraArgs.push_back (flag.UTF8String);
+
+                // .jucer のファイル単位 Compiler Flag Scheme。全体のフラグより後ろ。
+                for (NSString* flag in source[@"flags"])
                     if ([flag isKindOfClass: NSString.class])
                         compile.extraArgs.push_back (flag.UTF8String);
 

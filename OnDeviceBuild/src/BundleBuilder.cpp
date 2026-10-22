@@ -256,6 +256,28 @@ bool writeAppBundle (const BundleRequest& request, std::string& error)
     if (! writeFile (fs::path (request.appFolder) / "Info.plist", plistText, error))
         return false;
 
+    /*  Xcode の Copy Bundle Resources。iOS のバンドルはフラットなので、
+        .app 直下にファイル名そのままで置く。 */
+    for (const auto& resource : request.resources)
+    {
+        if (resource.empty() || ! fs::exists (resource))
+        {
+            error = "resource is missing: " + resource;
+            return false;
+        }
+
+        const auto destination = fs::path (request.appFolder) / fs::path (resource).filename();
+
+        fs::remove_all (destination, ec);
+        fs::copy (resource, destination, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+
+        if (ec)
+        {
+            error = "cannot copy resource " + resource + ": " + ec.message();
+            return false;
+        }
+    }
+
     return true;
 }
 

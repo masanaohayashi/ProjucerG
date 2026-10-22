@@ -147,16 +147,64 @@ inline void writeOnDeviceManifest (const ProjectExporter& constExporter)
     if (! exporter.getTargetFolder().createDirectory())
         throw build_tools::SaveError ("Can't create folder: " + exporter.getTargetFolder().getFullPathName());
 
+    /*  オンデバイスビルドには Debug/Release の選択が無く、常に -O3 でコンパイル
+        するので、設定は Release（最初の非 Debug）構成から読む。 */
+    ProjectExporter::BuildConfiguration::Ptr config;
+
+    for (int i = 0; i < exporter.getNumConfigurations(); ++i)
+    {
+        auto candidate = exporter.getConfiguration (i);
+
+        if (candidate != nullptr && (config == nullptr || (config->isDebug() && ! candidate->isDebug())))
+            config = candidate;
+    }
+
+    auto& project = exporter.getProject();
+
     auto* root = new DynamicObject();
-    root->setProperty ("name", exporter.getProject().getProjectNameString());
-    root->setProperty ("bundleId", exporter.getProject().getBundleIdentifierString());
-    root->setProperty ("minimumOSVersion", "17.0");
+    root->setProperty ("name", project.getProjectNameString());
+    root->setProperty ("bundleId", project.getBundleIdentifierString());
+
+    /*  .jucer の iOS Deployment Target。Xcode の IPHONEOS_DEPLOYMENT_TARGET と
+        同じ値を使う。設定が書かれていないプロジェクトは今までどおり 17.0。
+        （ValueTreePropertyWithDefault の既定 12.0 を持ち込むと、これまで通って
+        いたビルドの platform version が黙って下がる。） */
+    const auto deploymentTarget = config != nullptr ? config->config [Ids::iosDeploymentTarget].toString()
+                                                    : String();
+
+    root->setProperty ("minimumOSVersion", deploymentTarget.isNotEmpty() ? deploymentTarget : String ("17.0"));
     root->setProperty ("infoPlist", createOnDeviceInfoPlist (exporter));
 
-    auto defs = mergePreprocessorDefs (exporter.getProject().getAppConfigDefs(), exporter.getAllPreprocessorDefs());
+    /*  .jucer の C++ 標準。Xcode の CLANG_CXX_LANGUAGE_STANDARD と同じ決め方。 */
+    const auto cppStandard = project.getCppStandardString() == "latest"
+                                 ? Project::getLatestNumberedCppStandardString()
+                                 : project.getCppStandardString();
+
+    root->setProperty ("cppStandard", String (exporter.shouldUseGNUExtensions() ? "gnu++" : "c++") + cppStandard);
+
+    /*  Configuration の Preprocessor Definitions も入れる。config を渡さない
+        getAllPreprocessorDefs() は構成別の定義を落とす。 */
+    auto defs = mergePreprocessorDefs (project.getAppConfigDefs(),
+                                       config != nullptr
+                                           ? exporter.getAllPreprocessorDefs (*config, build_tools::ProjectType::Target::unspecified)
+                                           : exporter.getAllPreprocessorDefs());
     defs.set ("JUCE_IOS", "1");
     defs.set ("JUCE_IPHONE", "1");
     defs.set ("JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED", "1");
+
+    /*  Xcode の getConfigPreprocessorDefs 相当。NDEBUG が無いと JUCE は
+        JUCE_DEBUG=1 と判断するので、-O3 なのに assert 入りのビルドになる。 */
+    if (config != nullptr && config->isDebug())
+    {
+        defs.set ("_DEBUG", "1");
+        defs.set ("DEBUG", "1");
+    }
+    else
+    {
+        defs.set ("_NDEBUG", "1");
+        defs.set ("NDEBUG", "1");
+    }
+
     Array<var> defineList;
 
     for (int i = 0; i < defs.size(); ++i)
@@ -195,18 +243,6 @@ inline void writeOnDeviceManifest (const ProjectExporter& constExporter)
 
     for (const auto& path : exporter.extraSearchPaths)
         addHeaderPath (path);
-
-    /*  オンデバイスビルドには Debug/Release の選択が無く、常に -O3 でコンパイル
-        するので、設定は Release（最初の非 Debug）構成から読む。 */
-    ProjectExporter::BuildConfiguration::Ptr config;
-
-    for (int i = 0; i < exporter.getNumConfigurations(); ++i)
-    {
-        auto candidate = exporter.getConfiguration (i);
-
-        if (candidate != nullptr && (config == nullptr || (config->isDebug() && ! candidate->isDebug())))
-            config = candidate;
-    }
 
     /*  Xcode と同じ。jucer の headerPath（プロジェクトと Configuration）を
         -I に載せる。TWV の Source と Teensy4 のような隣同士のフォルダは
@@ -264,6 +300,8 @@ inline void writeOnDeviceManifest (const ProjectExporter& constExporter)
         root->setProperty ("libSearchPaths", var (libSearchPaths));
     }
 
+    Array<var> resourceList;
+
     const std::function<void (const Project::Item&, Array<var>&)> collect =
         [&] (const Project::Item& item, Array<var>& sourceList)
     {
@@ -275,7 +313,16 @@ inline void writeOnDeviceManifest (const ProjectExporter& constExporter)
             return;
         }
 
-        if (! (item.shouldBeAddedToTargetExporter (exporter) && item.shouldBeCompiled()))
+        if (! item.shouldBeAddedToTargetExporter (exporter))
+            return;
+
+        /*  Xcode の Copy Bundle Resources 相当。.jucer で "Xcode Resource" に
+            した項目を .app 直下にコピーする。 */
+        if (item.shouldBeAddedToXcodeResources())
+            resourceList.addIfNotAlreadyThere (var (project.getRelativePathForFile (item.getFile())
+                                                        .replaceCharacter ('\\', '/')));
+
+        if (! item.shouldBeCompiled())
             return;
 
         const auto file = item.getFile();
@@ -298,6 +345,11 @@ inline void writeOnDeviceManifest (const ProjectExporter& constExporter)
         auto* source = new DynamicObject();
         source->setProperty ("file", relative);
         source->setProperty ("language", String (ondevice::languageForSource (relative.toStdString(), compileAsObjC)));
+
+        // .jucer のファイル単位 Compiler Flag Scheme。
+        if (const auto itemFlags = exporter.getCompilerFlagsForProjectItem (item); itemFlags.isNotEmpty())
+            source->setProperty ("flags", flagList (itemFlags));
+
         sourceList.add (var (source));
     };
 
@@ -307,6 +359,7 @@ inline void writeOnDeviceManifest (const ProjectExporter& constExporter)
         collect (group, sourceList);
 
     root->setProperty ("sources", var (sourceList));
+    root->setProperty ("resources", var (resourceList));
 
     StringArray frameworks;
 
@@ -336,6 +389,13 @@ inline void writeOnDeviceManifest (const ProjectExporter& constExporter)
 
     if (auto* list = exporter.getiOSLibsList())
         libraries.addArray (*list);
+
+    /*  .jucer の External Libraries to Link。Xcode の getExternalLibraryFlags と
+        同じソースから -l を作る。 */
+    libraries.addTokens (config != nullptr
+                             ? exporter.replacePreprocessorTokens (*config, exporter.getExternalLibrariesString())
+                             : exporter.getExternalLibrariesString(),
+                         ";\n", "\"'");
 
     libraries.trim();
     libraries.removeDuplicates (false);

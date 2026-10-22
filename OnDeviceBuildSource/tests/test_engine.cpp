@@ -1,4 +1,5 @@
 #include "OnDeviceBuild/Engine.h"
+#include "OnDeviceBuild/BundleBuilder.h"
 #include "OnDeviceBuild/MachOCheck.h"
 #include "BuildRunner.h"
 
@@ -91,11 +92,45 @@ void checkDriverLinkerFlags()
     if (out != expected)
         fail ("appendDriverLinkerFlag produced the wrong argument list");
 }
+/*  Xcode の Copy Bundle Resources 相当が .app 直下に届いているか。SDK が
+    無くても走るように、リンク済みバイナリではなくダミーファイルを使う。 */
+void checkBundleResources()
+{
+    const auto root = fs::temp_directory_path() / "ondevice-bundle-resources";
+    fs::remove_all (root);
+    fs::create_directories (root / "assets");
+
+    std::ofstream (root / "assets" / "preset.xml") << "<preset/>";
+    std::ofstream (root / "exec") << "not a real binary";
+
+    ondevice::BundleRequest bundle;
+    bundle.appFolder = (root / "Test.app").string();
+    bundle.executablePath = (root / "exec").string();
+    bundle.bundleId = "com.example.test";
+    bundle.name = "Test";
+    bundle.resources = { (root / "assets").string() };
+
+    std::string error;
+
+    if (! ondevice::writeAppBundle (bundle, error))
+        fail ("writeAppBundle with resources: " + error);
+
+    if (! fs::exists (fs::path (bundle.appFolder) / "assets" / "preset.xml"))
+        fail ("the resource folder did not reach the .app");
+
+    bundle.resources = { (root / "missing").string() };
+
+    if (ondevice::writeAppBundle (bundle, error))
+        fail ("writeAppBundle accepted a missing resource");
+
+    fs::remove_all (root);
+}
 } // namespace
 
 int main()
 {
     checkDriverLinkerFlags();
+    checkBundleResources();
 
     const std::string sysroot = requireEnv ("ONDEVICE_SYSROOT");
     const std::string resourceDir = requireEnv ("ONDEVICE_RESOURCE_DIR");

@@ -187,6 +187,9 @@ EngineResult buildSignedIpa (const EngineRequest& request)
     bundle.infoPlist = manifest.infoPlist;
     bundle.simulator = request.simulator;
 
+    for (const auto& resource : manifest.resources)
+        bundle.resources.push_back ((fs::path (request.projectRoot) / resource).string());
+
     progress (request, "writing app bundle");
 
     std::string error;

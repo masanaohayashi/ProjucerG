@@ -21,6 +21,8 @@ struct ManifestInfo
     std::vector<std::string> linkerFlags;
     /** .jucer の Library Search Paths。プロジェクトルートからの相対。 */
     std::vector<std::string> libSearchPaths;
+    /** .jucer で "Xcode Resource" にしたファイル。プロジェクトルートからの相対。 */
+    std::vector<std::string> resources;
 };
 
 ManifestInfo parseManifestJson (const std::string& json);
