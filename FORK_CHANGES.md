@@ -3,6 +3,14 @@
 This fork extends Projucer's GUI editor with practical support for several JUCE
 components and workflows that are limited or missing in the original Projucer.
 
+## JUCE 9.0.4
+
+- Updated the pinned JUCE dependency and Projucer application version to 9.0.4.
+- Integrated upstream Windows MIDI NuGet updates, Linux OpenGL ES package
+  selection, and explicit fallthrough annotations.
+- Regenerated application project files for the additional WebP
+  and Opus compilation units.
+
 ## JUCE 9.0.2
 
 - Updated the JUCE dependency and Projucer application version to 9.0.2.

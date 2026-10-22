@@ -7,7 +7,7 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 source "$SCRIPT_DIR/ios_setup_common.sh"
 
 JUCE_REPOSITORY=${JUCE_REPOSITORY:-https://github.com/juce-framework/JUCE.git}
-JUCE_COMMIT=${JUCE_COMMIT:-72782788ce18c2d4d760b28e0921d6ffc6431102}
+JUCE_COMMIT=${JUCE_COMMIT:-3fb5cbc0340758596dac39f7c8de47d562b4896e}
 LLVM_VERSION=${LLVM_VERSION:-22.1.8}
 LLVM_SOURCE_URL=${LLVM_SOURCE_URL:-"https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/llvm-project-${LLVM_VERSION}.src.tar.xz"}
 OPENSSL_VERSION=${OPENSSL_VERSION:-3.5.4}

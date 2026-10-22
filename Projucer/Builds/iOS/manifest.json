@@ -2,9 +2,9 @@
   "name": "Projucer",
   "bundleId": "tokyo.studio-r.juce.theprojucer",
   "minimumOSVersion": "17.0",
-  "infoPlist": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n\r\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\r\n<plist>\r\n  <dict>\r\n    <key>LSRequiresIPhoneOS</key>\r\n    <true/>\r\n    <key>UIViewControllerBasedStatusBarAppearance</key>\r\n    <true/>\r\n    <key>UIApplicationSceneManifest</key>\r\n    <dict>\r\n      <key>UIApplicationSupportsMultipleScenes</key>\r\n      <false/>\r\n      <key>UISceneConfigurations</key>\r\n      <dict/>\r\n    </dict>\r\n    <key>CFBundleExecutable</key>\r\n    <string>Projucer</string>\r\n    <key>CFBundleIdentifier</key>\r\n    <string>tokyo.studio-r.juce.theprojucer</string>\r\n    <key>CFBundleName</key>\r\n    <string>Projucer</string>\r\n    <key>CFBundleDisplayName</key>\r\n    <string>Projucer</string>\r\n    <key>CFBundlePackageType</key>\r\n    <string>APPL</string>\r\n    <key>CFBundleSignature</key>\r\n    <string>????</string>\r\n    <key>CFBundleShortVersionString</key>\r\n    <string>9.0.2</string>\r\n    <key>CFBundleVersion</key>\r\n    <string>9.0.2</string>\r\n    <key>NSHumanReadableCopyright</key>\r\n    <string>STUDIO-R</string>\r\n    <key>NSHighResolutionCapable</key>\r\n    <true/>\r\n    <key>UIFileSharingEnabled</key>\r\n    <true/>\r\n    <key>UIStatusBarHidden</key>\r\n    <true/>\r\n    <key>UIRequiresFullScreen</key>\r\n    <true/>\r\n    <key>UISupportedInterfaceOrientations</key>\r\n    <array>\r\n      <string>UIInterfaceOrientationPortrait</string>\r\n      <string>UIInterfaceOrientationLandscapeLeft</string>\r\n      <string>UIInterfaceOrientationLandscapeRight</string>\r\n    </array>\r\n    <key>UIBackgroundModes</key>\r\n    <array/>\r\n  </dict>\r\n</plist>\r\n",
+  "infoPlist": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n\r\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\r\n<plist>\r\n  <dict>\r\n    <key>LSRequiresIPhoneOS</key>\r\n    <true/>\r\n    <key>UIViewControllerBasedStatusBarAppearance</key>\r\n    <true/>\r\n    <key>UIApplicationSceneManifest</key>\r\n    <dict>\r\n      <key>UIApplicationSupportsMultipleScenes</key>\r\n      <false/>\r\n      <key>UISceneConfigurations</key>\r\n      <dict/>\r\n    </dict>\r\n    <key>CFBundleExecutable</key>\r\n    <string>Projucer</string>\r\n    <key>CFBundleIdentifier</key>\r\n    <string>tokyo.studio-r.juce.theprojucer</string>\r\n    <key>CFBundleName</key>\r\n    <string>Projucer</string>\r\n    <key>CFBundleDisplayName</key>\r\n    <string>Projucer</string>\r\n    <key>CFBundlePackageType</key>\r\n    <string>APPL</string>\r\n    <key>CFBundleSignature</key>\r\n    <string>????</string>\r\n    <key>CFBundleShortVersionString</key>\r\n    <string>9.0.4</string>\r\n    <key>CFBundleVersion</key>\r\n    <string>9.0.4</string>\r\n    <key>NSHumanReadableCopyright</key>\r\n    <string>STUDIO-R</string>\r\n    <key>NSHighResolutionCapable</key>\r\n    <true/>\r\n    <key>UIFileSharingEnabled</key>\r\n    <true/>\r\n    <key>UIStatusBarHidden</key>\r\n    <true/>\r\n    <key>UIRequiresFullScreen</key>\r\n    <true/>\r\n    <key>UISupportedInterfaceOrientations</key>\r\n    <array>\r\n      <string>UIInterfaceOrientationPortrait</string>\r\n      <string>UIInterfaceOrientationLandscapeLeft</string>\r\n      <string>UIInterfaceOrientationLandscapeRight</string>\r\n    </array>\r\n    <key>UIBackgroundModes</key>\r\n    <array/>\r\n  </dict>\r\n</plist>\r\n",
   "defines": [
-    "JUCE_PROJUCER_VERSION=0x90002",
+    "JUCE_PROJUCER_VERSION=0x90004",
     "JUCE_MODULE_AVAILABLE_juce_audio_basics=1",
     "JUCE_MODULE_AVAILABLE_juce_audio_devices=1",
     "JUCE_MODULE_AVAILABLE_juce_audio_formats=1",
@@ -29,8 +29,8 @@
     "JUCE_WEB_BROWSER=0",
     "JUCE_STANDALONE_APPLICATION=1",
     "JUCER_XCODE_IPHONE_5BC26AE3=1",
-    "JUCE_APP_VERSION=9.0.2",
-    "JUCE_APP_VERSION_HEX=0x90002",
+    "JUCE_APP_VERSION=9.0.4",
+    "JUCE_APP_VERSION_HEX=0x90004",
     "JUCE_IOS=1",
     "JUCE_IPHONE=1"
   ],
@@ -381,6 +381,18 @@
       "language": "c"
     },
     {
+      "file": "JuceLibraryCode/include_juce_audio_formats_ogg.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_audio_formats_opus.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_audio_formats_opusfile.c",
+      "language": "c"
+    },
+    {
       "file": "JuceLibraryCode/include_juce_audio_processors.mm",
       "language": "objective-c++"
     },
@@ -450,6 +462,46 @@
     },
     {
       "file": "JuceLibraryCode/include_juce_graphics_libpng.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_dec.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_dsp_dec.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_dsp_dec_avx2.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_dsp_dec_sse41.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_dsp_enc.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_dsp_enc_avx2.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_dsp_enc_sse41.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_enc.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_sharpyuv.c",
+      "language": "c"
+    },
+    {
+      "file": "JuceLibraryCode/include_juce_graphics_libwebp_utils.c",
       "language": "c"
     },
     {
