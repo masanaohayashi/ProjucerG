@@ -9,7 +9,7 @@ Software Limited.
 
 ## Current Status
 
-The `master` branch currently contains the JUCE 9.0.4 based version.
+The `master` branch currently contains the JUCE 9.0.5 based version.
 
 Implemented changes include:
 
@@ -27,7 +27,7 @@ Implemented changes include:
 
 Planned branch structure:
 
-- `master`: current JUCE 9.0.4 based branch.
+- `master`: current JUCE 9.0.5 based branch.
 - `juce8`: JUCE 8 based maintenance branch, if split from `master`.
 - `juce9`: JUCE 9 based branch, if split from `master`.
 
@@ -111,17 +111,17 @@ above.
 
 ## Build Requirements
 
-This branch keeps the JUCE 9.0.4 checkout inside this repository. The current
+This branch keeps the JUCE 9.0.5 checkout inside this repository. The current
 development setup uses:
 
 ```text
 OnDeviceBuild/dependencies/JUCE
 ```
 
-The setup script pins JUCE 9.0.4 to commit
-`3fb5cbc0340758596dac39f7c8de47d562b4896e`. It reuses an existing checkout;
+The setup script pins JUCE 9.0.5 to commit
+`d60b7a78030661574a615b586d9325ba7a7fa7dd`. It reuses an existing checkout;
 when upgrading an existing development environment, check for local JUCE changes
-and update that checkout to the `9.0.4` tag before rebuilding.
+and update that checkout to the `9.0.5` tag before rebuilding.
 
 The Projucer project file is:
 
@@ -155,7 +155,7 @@ xcodebuild -project Projucer/Builds/MacOSX/Projucer.xcodeproj \
 - The repository may start without an `OnDeviceBuild/` directory. The tracked
   engine source is kept in `OnDeviceBuildSource/`, and setup creates the
   generated `OnDeviceBuild/` tree from it.
-- A JUCE 9.0.4 checkout at `OnDeviceBuild/dependencies/JUCE` after setup.
+- A JUCE 9.0.5 checkout at `OnDeviceBuild/dependencies/JUCE` after setup.
 - iOS LLVM/Clang and OpenSSL build artifacts under the same dependency root:
 
 ```text

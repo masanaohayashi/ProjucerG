@@ -3,6 +3,12 @@
 This fork extends Projucer's GUI editor with practical support for several JUCE
 components and workflows that are limited or missing in the original Projucer.
 
+## JUCE 9.0.5
+
+- Updated the pinned JUCE dependency and Projucer application version to 9.0.5.
+- Integrated upstream alert API, VST3 category migration, and Android, Visual
+  Studio, and Xcode exporter updates.
+
 ## JUCE 9.0.4
 
 - Updated the pinned JUCE dependency and Projucer application version to 9.0.4.

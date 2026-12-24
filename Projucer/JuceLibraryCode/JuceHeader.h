@@ -50,7 +50,7 @@ namespace ProjectInfo
 {
     const char* const  projectName    = "Projucer";
     const char* const  companyName    = "STUDIO-R";
-    const char* const  versionString  = "9.0.4";
-    const int          versionNumber  = 0x90004;
+    const char* const  versionString  = "9.0.5";
+    const int          versionNumber  = 0x90005;
 }
 #endif
